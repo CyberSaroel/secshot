@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Text;
 using System.Windows;
 using System.Windows.Threading;
 
@@ -12,31 +13,22 @@ namespace SecShot
         /// </summary>
         internal static string LogPath
         {
-            get
-            {
-                return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "secshot-startup.log");
-            }
+            get { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "secshot-startup.log"); }
         }
 
         internal static void LogStartup(string message)
         {
             try
             {
-                File.AppendAllText(LogPath, DateTime.Now.ToString("HH:mm:ss.fff") + " " + message + Environment.NewLine);
+                File.AppendAllText(
+                    LogPath,
+                    DateTime.Now.ToString("HH:mm:ss.fff") + " " + message + Environment.NewLine,
+                    new UTF8Encoding(false));
             }
             catch (Exception)
             {
                 // лог не критичен
             }
-        }
-
-        /// <summary>
-        /// Команды автоматического запуска (для тестов и пакетной обработки):
-        /// SecShot.exe --video "path.mp4" --output "папка" --start 00:00:00 --end 00:00:10 [--autorun]
-        /// </summary>
-        public static string[] GetCommandLineArgs()
-        {
-            return Environment.GetCommandLineArgs();
         }
 
         protected override void OnStartup(StartupEventArgs e)
