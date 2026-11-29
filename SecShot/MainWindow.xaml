@@ -1,11 +1,11 @@
-<Window x:Class="SecShot.MainWindow"
+﻿<Window x:Class="SecShot.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="СекКадр — SecShot"
         Height="720"
         Width="1080"
-        MinHeight="520"
-        MinWidth="560"
+        MinHeight="360"
+        MinWidth="420"
         WindowStartupLocation="CenterScreen"
         ResizeMode="CanResize"
         Background="{StaticResource Brush.Bg}"
@@ -17,33 +17,39 @@
         <KeyBinding Key="Enter" Command="{Binding StartCommand}" />
     </Window.InputBindings>
 
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
+    <!-- Viewbox масштабирует весь макет под текущий размер окна,
+         поэтому полосы прокрутки не появляются ни при каких размерах. -->
+    <Viewbox x:Name="ContentViewbox"
+             Stretch="Uniform"
+             HorizontalAlignment="Stretch"
+             VerticalAlignment="Stretch">
 
-        <!-- ================= Шапка ================= -->
-        <Border Grid.Row="0" Background="{StaticResource Brush.Panel}" Padding="22,14,22,0">
-            <StackPanel>
-                <TextBlock Text="СекКадр"
-                           HorizontalAlignment="Center"
-                           Foreground="{StaticResource Brush.Yellow}"
-                           FontWeight="Bold"
-                           FontSize="26" />
-                <TextBlock Text="SecShot — делает кадры из видео каждую секунду"
-                           HorizontalAlignment="Center"
-                           Foreground="{StaticResource Brush.Cyan}"
-                           FontSize="12"
-                           Margin="0,2,0,0" />
-                <Border Style="{StaticResource Line.Magenta}" Margin="0,10,0,0" />
-            </StackPanel>
-        </Border>
+        <Grid x:Name="RootLayout" Width="1040" Height="Auto">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
 
-        <!-- ================= Основная область ================= -->
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <Grid x:Name="PanelsGrid" Margin="16,12,16,12">
+            <!-- ================= Шапка ================= -->
+            <Border Grid.Row="0" Background="{StaticResource Brush.Panel}" Padding="22,14,22,0">
+                <StackPanel>
+                    <TextBlock Text="СекКадр"
+                               HorizontalAlignment="Center"
+                               Foreground="{StaticResource Brush.Yellow}"
+                               FontWeight="Bold"
+                               FontSize="26" />
+                    <TextBlock Text="SecShot — делает кадры из видео каждую секунду"
+                               HorizontalAlignment="Center"
+                               Foreground="{StaticResource Brush.Cyan}"
+                               FontSize="12"
+                               Margin="0,2,0,0" />
+                    <Border Style="{StaticResource Line.Magenta}" Margin="0,10,0,0" />
+                </StackPanel>
+            </Border>
+
+            <!-- ================= Основная область ================= -->
+            <Grid Grid.Row="1" x:Name="PanelsGrid" Margin="16,12,16,12">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition x:Name="LeftColumn" Width="11*" />
                     <ColumnDefinition x:Name="GapColumn" Width="16" />
@@ -51,6 +57,7 @@
                 </Grid.ColumnDefinitions>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
+                    <RowDefinition x:Name="GapRow" Height="0" />
                     <RowDefinition x:Name="SecondRow" Height="Auto" />
                 </Grid.RowDefinitions>
 
@@ -131,7 +138,7 @@
 
 
                 <!-- Правая панель: Сессия -->
-                <Border x:Name="SessionPanel" Grid.Column="2" Style="{StaticResource Card}">
+                <Border x:Name="SessionPanel" Grid.Column="2" Grid.Row="0" Grid.RowSpan="3" Style="{StaticResource Card}">
                     <StackPanel>
 
                         <TextBlock Text="Сессия" Style="{StaticResource Label.CardTitle}" />
@@ -168,22 +175,20 @@
                     </StackPanel>
                 </Border>
 
-
             </Grid>
-        </ScrollViewer>
 
-        <!-- ================= Подвал ================= -->
-        <Border Grid.Row="2" Background="{StaticResource Brush.Panel}" Padding="0,0,0,12">
-            <StackPanel>
-                <Border Style="{StaticResource Line.Magenta}" Margin="0,0,0,12" />
-                <TextBlock Text="Разработчик: Саро Багманян (CyberSaroel)"
-                           HorizontalAlignment="Center"
-                           Foreground="{StaticResource Brush.Cyan}"
-                           FontSize="11"
-                           FontWeight="Bold" />
-            </StackPanel>
-        </Border>
+            <!-- ================= Подвал ================= -->
+            <Border Grid.Row="2" Background="{StaticResource Brush.Panel}" Padding="0,0,0,12">
+                <StackPanel>
+                    <Border Style="{StaticResource Line.Magenta}" Margin="0,0,0,12" />
+                    <TextBlock Text="Разработчик: Саро Багманян (CyberSaroel)"
+                               HorizontalAlignment="Center"
+                               Foreground="{StaticResource Brush.Cyan}"
+                               FontSize="11"
+                               FontWeight="Bold" />
+                </StackPanel>
+            </Border>
 
-
-    </Grid>
+        </Grid>
+    </Viewbox>
 </Window>
