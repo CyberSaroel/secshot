@@ -1,0 +1,21 @@
+﻿# Автоматически нормализовать переводы строк в текстовых файлах
+* text=auto
+
+*.cs      text diff=csharp
+*.xaml   text diff=xaml
+*.csproj text
+*.sln     text
+*.md      text
+*.txt     text
+*.json    text
+*.yml     text
+*.yaml    text
+
+# Нативные библиотеки — бинарные
+*.dll     binary
+*.exe     binary
+*.pdb     binary
+*.png     binary
+*.jpg     binary
+*.ico     binary
+*.mp4     binary

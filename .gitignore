@@ -1,0 +1,55 @@
+﻿# ===================== Build output =====================
+[Bb]in/
+[Oo]bj/
+dist/
+publish/
+artifacts/
+*.dll.config
+
+# ===================== Visual Studio / Rider / VS Code =====================
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.userprefs
+*.DotSettings.user
+*.cache
+
+# ===================== NuGet =====================
+*.nupkg
+*.snupkg
+packages/
+!packages/build/
+.nuget/
+project.lock.json
+project.fragment.lock.json
+*.nuget.props
+*.nuget.targets
+
+# ===================== Логи и временные файлы приложения =====================
+app.log
+secshot-startup.log
+*.log
+log/
+logs/
+temp/
+tmp/
+*.tmp
+*.bak
+
+# ===================== Кадры и результаты работы =====================
+кадры*/
+frames/
+output/
+*.jpg
+*.jpeg
+*.png
+
+# ===================== ОС =====================
+Thumbs.db
+Desktop.ini
+.DS_Store
+ehthumbs.db

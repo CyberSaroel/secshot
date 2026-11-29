@@ -1,0 +1,189 @@
+<Window x:Class="SecShot.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="СекКадр — SecShot"
+        Height="720"
+        Width="1080"
+        MinHeight="520"
+        MinWidth="560"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="CanResize"
+        Background="{StaticResource Brush.Bg}"
+        FontFamily="{StaticResource Font.Mono}"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display">
+
+    <Window.InputBindings>
+        <KeyBinding Key="Enter" Command="{Binding StartCommand}" />
+    </Window.InputBindings>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- ================= Шапка ================= -->
+        <Border Grid.Row="0" Background="{StaticResource Brush.Panel}" Padding="22,14,22,0">
+            <StackPanel>
+                <TextBlock Text="СекКадр"
+                           HorizontalAlignment="Center"
+                           Foreground="{StaticResource Brush.Yellow}"
+                           FontWeight="Bold"
+                           FontSize="26" />
+                <TextBlock Text="SecShot — делает кадры из видео каждую секунду"
+                           HorizontalAlignment="Center"
+                           Foreground="{StaticResource Brush.Cyan}"
+                           FontSize="12"
+                           Margin="0,2,0,0" />
+                <Border Style="{StaticResource Line.Magenta}" Margin="0,10,0,0" />
+            </StackPanel>
+        </Border>
+
+        <!-- ================= Основная область ================= -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <Grid x:Name="PanelsGrid" Margin="16,12,16,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="LeftColumn" Width="11*" />
+                    <ColumnDefinition x:Name="GapColumn" Width="16" />
+                    <ColumnDefinition x:Name="RightColumn" Width="12*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition x:Name="SecondRow" Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Левая панель: Параметры -->
+                <Border Grid.Column="0" Style="{StaticResource Card}">
+                    <StackPanel>
+
+                        <TextBlock Text="Параметры" Style="{StaticResource Label.CardTitle}" />
+                        <Border Style="{StaticResource Line.Yellow}" />
+
+                        <Button Content="Выбрать видео"
+                                Style="{StaticResource Button.Accent}"
+                                Command="{Binding PickVideoCommand}" />
+
+                        <TextBlock x:Name="VideoPathLabel"
+                                   Style="{StaticResource Label.Path}"
+                                   Text="{Binding VideoPathText}"
+                                   TextTrimming="CharacterEllipsis" />
+
+                        <TextBlock Text="Начало (Ч:М:С):" Style="{StaticResource Label.Field}" />
+                        <TextBox x:Name="StartTimeBox"
+                                 Style="{StaticResource TextBox.Time}"
+                                 Text="{Binding StartTimeText, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" />
+
+                        <TextBlock Text="Конец (Ч:М:С):" Style="{StaticResource Label.Field}" />
+                        <TextBox x:Name="EndTimeBox"
+                                 Style="{StaticResource TextBox.Time}"
+                                 Text="{Binding EndTimeText, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" />
+
+                        <CheckBox Content="С начала видео (0-я секунда)"
+                                  Style="{StaticResource CheckBox.Dark}"
+                                  IsChecked="{Binding FromStart, Mode=TwoWay}" />
+
+                        <CheckBox Content="До конца видео (последняя секунда)"
+                                  Style="{StaticResource CheckBox.Dark}"
+                                  IsChecked="{Binding ToEnd, Mode=TwoWay}" />
+
+                        <Grid Margin="0,14,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="112" />
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0"
+                                    Content="Выбрать папку"
+                                    Style="{StaticResource Button.Accent}"
+                                    Command="{Binding PickFolderCommand}" />
+                            <Button Grid.Column="2"
+                                    Content="Открыть"
+                                    Style="{StaticResource Button.GhostCyan}"
+                                    Command="{Binding OpenFolderCommand}" />
+                        </Grid>
+
+                        <TextBlock x:Name="FolderPathLabel"
+                                   Style="{StaticResource Label.Path}"
+                                   Text="{Binding OutputDirectoryText}"
+                                   TextTrimming="CharacterEllipsis" />
+
+                        <Button Content="Старт"
+                                Style="{StaticResource Button.WideAccent}"
+                                Command="{Binding StartCommand}" />
+
+                        <Button x:Name="PauseButton"
+                                Content="Пауза"
+                                Style="{StaticResource Button.WideCyan}"
+                                Command="{Binding PauseCommand}" />
+
+                        <Button Content="Стоп"
+                                Style="{StaticResource Button.WideMagenta}"
+                                Command="{Binding StopCommand}" />
+
+                        <TextBlock Style="{StaticResource Label.Hint}"
+                                   Margin="0,12,0,0"
+                                   Text="Enter — запустить обработку. Кадры сохраняются в формате ЧЧ-ММ-СС.jpg." />
+
+                    </StackPanel>
+                </Border>
+
+
+                <!-- Правая панель: Сессия -->
+                <Border x:Name="SessionPanel" Grid.Column="2" Style="{StaticResource Card}">
+                    <StackPanel>
+
+                        <TextBlock Text="Сессия" Style="{StaticResource Label.CardTitle}" />
+                        <Border Style="{StaticResource Line.Yellow}" />
+
+                        <TextBlock Style="{StaticResource Label.Summary}"
+                                   Text="{Binding SummaryText}" />
+
+                        <Border Style="{StaticResource Line.Yellow}" />
+
+                        <TextBlock Text="Прогресс" Style="{StaticResource Label.SubTitle}" />
+
+                        <ProgressBar x:Name="ProgressBar"
+                                     Style="{StaticResource ProgressBar.Dark}"
+                                     Minimum="0"
+                                     Maximum="100"
+                                     Value="{Binding ProgressPercent, Mode=OneWay}" />
+
+                        <TextBlock Style="{StaticResource Label.Status}"
+                                   Foreground="{Binding StatusBrush}"
+                                   Text="{Binding StatusText}" />
+
+                        <TextBlock Text="Журнал работы" Style="{StaticResource Label.SubTitle}" />
+
+                        <TextBox x:Name="LogBox"
+                                 Style="{StaticResource TextBox.Log}"
+                                 Height="170"
+                                 Text="{Binding LogText, Mode=OneWay}" />
+
+                        <Button Content="Очистить журнал"
+                                Style="{StaticResource Button.GhostMuted}"
+                                Margin="0,8,0,0"
+                                Command="{Binding ClearLogCommand}" />
+                    </StackPanel>
+                </Border>
+
+
+            </Grid>
+        </ScrollViewer>
+
+        <!-- ================= Подвал ================= -->
+        <Border Grid.Row="2" Background="{StaticResource Brush.Panel}" Padding="0,0,0,12">
+            <StackPanel>
+                <Border Style="{StaticResource Line.Magenta}" Margin="0,0,0,12" />
+                <TextBlock Text="Разработчик: Саро Багманян (CyberSaroel)"
+                           HorizontalAlignment="Center"
+                           Foreground="{StaticResource Brush.Cyan}"
+                           FontSize="11"
+                           FontWeight="Bold" />
+            </StackPanel>
+        </Border>
+
+
+    </Grid>
+</Window>
