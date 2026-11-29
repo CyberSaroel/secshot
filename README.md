@@ -1,7 +1,8 @@
 # СекКадр / SecShot — нативное WPF-приложение (C#, .NET Framework 4.8)
 
 Полная миграция оригинальной Python/PyWebView-версии (`main.py`, `extractor.py`)
-на нативное WPF-приложение с MVVM и OpenCvSharp.
+на нативное WPF-приложение с OpenCvSharp. Версия 1.1.0 — минималистичная сборка:
+весь код приложения умещается в пять файлов, MVVM и промежуточные слои убраны.
 
 ## Скриншот
 
@@ -23,19 +24,33 @@
 
 ## Структура решения
 
+Приложение — всего пять файлов, все стили и кисти темы лежат прямо в `Window.Resources`:
+
 ```
-SecShot/                  — WPF-приложение (net48)
+SecShot/                  — WPF-приложение (net48, x64)
+  SecShot.csproj          — одна сборка, один файл проекта
   App.xaml(.cs)           — точка входа, глобальный обработчик исключений
-  MainWindow.xaml(.cs)    — только разметка и адаптивная вёрстка; логики нет
-  Themes/                 — Colors.xaml, Controls.xaml, MainTheme.xaml
-  Models/                 — ExtractionSettings, ExtractionProgress, ExtractionResult
-  Services/               — FileService, VideoService, VideoOpenResult,
-                           TimestampService, FrameExtractor, ExtractionControl, DialogService
-  ViewModels/             — MainViewModel (MVVM), Helpers/ (TimeConverter, RelayCommand,
-                           ObservableObject)
-SecShot.Tests/            — консольный стенд для автотестов (без GUI)
+  MainWindow.xaml         — разметка + все стили и кисти темы (Window.Resources)
+  MainWindow.xaml.cs      — вся логика: разбор времени, работа с видео,
+                            извлечение кадров, пауза/стоп, журнал, CLI-аргументы
+SecShot.Tests/            — консольный стенд для автотестов (ProjectReference на SecShot)
 dist/SecShot/             — готовая сборка win-x64 (создаётся командой publish)
 ```
+
+Убраны слои `ViewModels`, `Models`, `Services`, `Helpers`, `Themes`:
+MVVM, DI, `INotifyPropertyChanged`, `ICommand` и `RelayCommand` больше не используются,
+UI обновляется напрямую из обработчиков `MainWindow.xaml.cs`.
+
+## Зависимости
+
+| Пакет | Зачем |
+|---|---|
+| `OpenCvSharp4` | управляемая обёртка OpenCV |
+| `OpenCvSharp4.runtime.win` | нативные `OpenCvSharpExtern.dll` и `opencv_videoio_ffmpeg4130_64.dll` (x64) |
+
+`OpenCvSharp4.WpfExtensions` не нужен — кадры выводятся в файлы, а не в WPF-элементы.
+Внешний FFmpeg устанавливать не требуется: декодирование выполняет FFMPEG-бэкенд,
+входящий в состав нативных библиотек OpenCV.
 
 ## Сборка
 
@@ -50,6 +65,7 @@ dotnet publish .\SecShot\SecShot.csproj -c Release -r win-x64 --self-contained f
 ```
 
 Требуется .NET Framework 4.8 на целевой машине (для `net48`).
+Релизная сборка идёт без PDB и без автономного .NET Runtime.
 
 ## Запуск
 
@@ -71,12 +87,15 @@ SecShot.exe --video "C:\путь\к\видео.mp4" --output "C:\путь\к\п�
 ## Автотесты
 
 ```powershell
-dotnet build .\SecShot.Tests\SecShot.Tests.csproj
-.\SecShot.Tests\bin\Debug\net48\SecShot.Tests.exe "C:\путь\к\видео.mp4" "C:\путь\к\папке"
+dotnet build .\SecShot.Tests\SecShot.Tests.csproj -c Release
+.\SecShot.Tests\bin\Release\net48\SecShot.Tests.exe
 ```
 
+Тесты получают логику приложения напрямую через `ProjectReference`.
+Тестовое видео генерируется самим OpenCV (`VideoWriter`), внешний FFmpeg не нужен.
+
 Проверяются: разбор времени, имена файлов, извлечение кадров, реальная пауза,
-остановка пользователем.
+остановка пользователем, работа с кириллическими путями.
 
 ## Важные детали реализации
 
@@ -84,9 +103,9 @@ dotnet build .\SecShot.Tests\SecShot.Tests.csproj
 |---|---|
 | `cv2.imwrite(path, frame)` | `Cv2.ImEncode(".jpg", frame, out buffer)` + `File.WriteAllBytes` — работает с кириллицей |
 | `cv2.putText` (обводка + текст) | `Cv2.PutText` дважды: чёрный (thickness 5), затем белый (thickness 2) |
-| `time.sleep` в цикле (пауза) | `ManualResetEventSlim` (`ExtractionControl`), ожидание не блокирует UI |
+| `time.sleep` в цикле (пауза) | `ManualResetEventSlim` (`PauseGate`), ожидание не блокирует UI |
 | `threading.Event` (стоп) | `CancellationToken` + `CancellationTokenSource` |
-| `webview` + JS-мост | WPF + MVVM (`INotifyPropertyChanged`, `ICommand`) |
+| `webview` + JS-мост | WPF без MVVM: прямые обработчики событий в `MainWindow.xaml.cs` |
 | молчаливое игнорирование ошибок времени | строгая валидация `ЧЧ:ММ:СС` с понятным сообщением |
 
 ## Требования к видео

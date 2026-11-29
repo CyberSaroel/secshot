@@ -3,6 +3,7 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
     <LangVersion>7.3</LangVersion>
     <PlatformTarget>x64</PlatformTarget>
     <Prefer32Bit>false</Prefer32Bit>
@@ -15,19 +16,11 @@
 
   <ItemGroup>
     <Compile Include="Program.cs" />
-    <Compile Include="..\SecShot\Helpers\TimeConverter.cs" Link="Helpers\TimeConverter.cs" />
-    <Compile Include="..\SecShot\Helpers\ObservableObject.cs" Link="Helpers\ObservableObject.cs" />
-    <Compile Include="..\SecShot\Models\*.cs" Link="Models\%(Filename)%(Extension)" />
-    <Compile Include="..\SecShot\Services\FileService.cs" Link="Services\FileService.cs" />
-    <Compile Include="..\SecShot\Services\VideoService.cs" Link="Services\VideoService.cs" />
-    <Compile Include="..\SecShot\Services\VideoOpenResult.cs" Link="Services\VideoOpenResult.cs" />
-    <Compile Include="..\SecShot\Services\TimestampService.cs" Link="Services\TimestampService.cs" />
-    <Compile Include="..\SecShot\Services\FrameExtractor.cs" Link="Services\FrameExtractor.cs" />
-    <Compile Include="..\SecShot\Services\ExtractionControl.cs" Link="Services\ExtractionControl.cs" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="OpenCvSharp4.Windows" Version="4.13.0.20260627" />
+    <!-- Логика приложения доступна тестам напрямую из проекта SecShot -->
+    <ProjectReference Include="..\SecShot\SecShot.csproj" />
   </ItemGroup>
 
 </Project>

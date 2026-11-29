@@ -17,16 +17,44 @@
     <Product>СекКадр — SecShot</Product>
     <Company>CyberSaroel</Company>
     <Author>Саро Багманян (CyberSaroel)</Author>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Copyright>Copyright © 2026 CyberSaroel</Copyright>
+
+    <!-- Релизная сборка: без PDB, без переносимого .NET Runtime -->
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <PublishReadyToRun>false</PublishReadyToRun>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- System.Windows.Forms используется только для диалогов выбора файла и папки -->
     <Reference Include="System.Windows.Forms" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="OpenCvSharp4.Windows" Version="4.13.0.20260627" />
+    <!-- Управляемая обёртка OpenCV + нативные библиотеки для Windows x64.
+         WpfExtensions не нужны: приложение не выводит кадры в WPF-элементы. -->
+    <PackageReference Include="OpenCvSharp4" Version="4.13.0.20260627" />
+    <PackageReference Include="OpenCvSharp4.runtime.win" Version="4.13.0.20260627" />
   </ItemGroup>
+
+  <!--
+    Пакет OpenCvSharp4.runtime.win кладёт нативные библиотеки в dll\x64 (так их ищет
+    WindowsLibraryLoader), но NuGet дополнительно копирует их же в корень папки.
+    Дубликаты занимают ~93 МБ лишнего — удаляем копии из корня.
+  -->
+  <Target Name="RemoveDuplicateOpenCvNativeDlls"
+          AfterTargets="CopyFilesToOutputDirectory;_CopyFilesToPublishDirectory;Publish">
+    <ItemGroup>
+      <_DuplicateOpenCvNative Include="$(OutDir)OpenCvSharpExtern.dll" />
+      <_DuplicateOpenCvNative Include="$(OutDir)opencv_videoio_ffmpeg4130_64.dll" />
+      <_DuplicateOpenCvNative Include="$(PublishDir)OpenCvSharpExtern.dll" />
+      <_DuplicateOpenCvNative Include="$(PublishDir)opencv_videoio_ffmpeg4130_64.dll" />
+    </ItemGroup>
+    <Delete Files="@(_DuplicateOpenCvNative)" />
+  </Target>
 
 </Project>
